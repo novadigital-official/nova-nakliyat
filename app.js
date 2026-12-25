@@ -1,15 +1,15 @@
-/* ══════════════════════════════════════════════════════════════
-   NOVA NAKLİYAT - INTERACTIVE LOGIC, UI & CONVERSION TRACKING (ANTALYA)
-   ══════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+   ANTALYA'DA NAKLİYAT — INTERACTIVE LOGIC, SMART CALCULATOR & TRACKING (2026)
+   ========================================================================== */
 
 window.dataLayer = window.dataLayer || [];
-function gtag(){ window.dataLayer.push(arguments); }
+function gtag() { window.dataLayer.push(arguments); }
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Sticky Header Elevation
     const header = document.getElementById('siteHeader');
     if (header) {
-        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 16);
+        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 14);
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
     }
@@ -18,6 +18,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const navToggle = document.getElementById('navToggle');
     const mobileDrawer = document.getElementById('mobileDrawer');
     if (navToggle && mobileDrawer) {
+        const closeDrawer = () => {
+            mobileDrawer.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        };
         navToggle.addEventListener('click', () => {
             const isOpen = mobileDrawer.classList.toggle('open');
             navToggle.setAttribute('aria-expanded', String(isOpen));
@@ -25,13 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? '<i class="fa-solid fa-xmark"></i>'
                 : '<i class="fa-solid fa-bars"></i>';
         });
-        mobileDrawer.querySelectorAll('a').forEach((a) => {
-            a.addEventListener('click', () => {
-                mobileDrawer.classList.remove('open');
-                navToggle.setAttribute('aria-expanded', 'false');
-                navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-            });
-        });
+        mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
     }
 
     // 3. FAQ Accordion
@@ -58,11 +57,11 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         kvkk: {
             title: 'KVKK Aydınlatma Metni',
-            body: '6698 sayılı KVKK kapsamında ilettiğiniz iletişim ve adres bilgileri yalnızca evden eve nakliyat teklifi, sözleşme ve sigorta poliçesi süreçlerinde işlenir. Talepleriniz için 0507 087 17 89 üzerinden ulaşabilirsiniz.'
+            body: '6698 sayılı KVKK kapsamında ilettiğiniz iletişim ve adres bilgileri yalnızca evden eve nakliyat teklifi, yazılı sözleşme ve emtia sigortası poliçesi süreçlerinde işlenir. Talepleriniz için 0507 087 17 89 üzerinden ulaşabilirsiniz.'
         },
         sozlesme: {
             title: 'Sabit Fiyat & Taşıma Sözleşmesi',
-            body: 'Taşıma öncesi oda sayısı, kat, dış asansör ve güzergah detayları yazılı olarak onaylanır. Belirtilen kapsam dışında taşınma günü sürpriz ek ücret talep edilmez; tüm eşyalar emtia taşıma sigortası kapsamındadır.'
+            body: 'Taşıma öncesi oda sayısı, kat, dış cephe asansörü ve güzergah detayları yazılı olarak onaylanır. Belirtilen kapsam dışında taşınma günü sürpriz ek ücret talep edilmez; tüm eşyalar emtia taşıma sigortası kapsamındadır.'
         },
         cerez: {
             title: 'Çerez Politikası',
@@ -82,9 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 legalModal.classList.add('open');
             });
         });
-        legalClose?.addEventListener('click', () => legalModal.classList.remove('open'));
+        const closeModal = () => legalModal.classList.remove('open');
+        legalClose?.addEventListener('click', closeModal);
         legalModal.addEventListener('click', (e) => {
-            if (e.target === legalModal) legalModal.classList.remove('open');
+            if (e.target === legalModal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && legalModal.classList.contains('open')) closeModal();
         });
     }
 
@@ -98,68 +101,102 @@ document.addEventListener('DOMContentLoaded', () => {
                     io.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12 });
+        }, { threshold: 0.1 });
         reveals.forEach((el) => io.observe(el));
     } else {
         reveals.forEach((el) => el.classList.add('is-visible'));
     }
 
-    // 6. Calculator Logic
-    const calcRoom = document.getElementById('calcRoom');
-    const calcElevator = document.getElementById('calcElevator');
-    const calcDistrict = document.getElementById('calcDistrict');
-    const calcName = document.getElementById('calcName');
-    const calcPhone = document.getElementById('calcPhone');
-    const totalNakliyatPrice = document.getElementById('totalNakliyatPrice');
-
-    const updateNakliyatPrice = () => {
-        if (!totalNakliyatPrice) return;
-        let roomBase = calcRoom ? (parseInt(calcRoom.value, 10) || 17000) : 17000;
-        let elevatorFee = 0;
-        const elevVal = calcElevator ? calcElevator.value : '0';
-        if (elevVal === '1') elevatorFee = 3000;
-        else if (elevVal === '2') elevatorFee = 6000;
-
-        let districtFee = 0;
-        const distVal = calcDistrict ? calcDistrict.value : 'muratpasa';
-        if (distVal === 'dosemealti') districtFee = 1500;
-        else if (distVal === 'serik-belek' || distVal === 'kemer') districtFee = 2000;
-        else if (distVal === 'alanya') districtFee = 4000;
-
-        const totalPrice = roomBase + elevatorFee + districtFee;
-        totalNakliyatPrice.textContent = `${totalPrice.toLocaleString('tr-TR')} TL`;
+    // 6. Smart Bento Calculator Logic (Tactile Chips + Live Carbon Receipt)
+    const calcState = {
+        roomPrice: 17000,
+        roomLabel: '1+1 Daire',
+        elevFee: 0,
+        elevLabel: 'Asansörsüz (Zemin / Giriş)',
+        distFee: 0,
+        distLabel: 'Muratpaşa (Şehir İçi)'
     };
 
-    if (calcRoom) calcRoom.addEventListener('change', updateNakliyatPrice);
-    if (calcElevator) calcElevator.addEventListener('change', updateNakliyatPrice);
-    if (calcDistrict) calcDistrict.addEventListener('change', updateNakliyatPrice);
+    const totalEl = document.getElementById('totalNakliyatPrice');
+    const summaryRoomLabel = document.getElementById('summaryRoomLabel');
+    const summaryRoomPrice = document.getElementById('summaryRoomPrice');
+    const summaryElevLabel = document.getElementById('summaryElevLabel');
+    const summaryElevPrice = document.getElementById('summaryElevPrice');
+    const summaryDistLabel = document.getElementById('summaryDistLabel');
+    const summaryDistPrice = document.getElementById('summaryDistPrice');
+    const calcName = document.getElementById('calcName');
+    const calcPhone = document.getElementById('calcPhone');
 
-    updateNakliyatPrice();
+    const formatTRY = (amount) => `₺${amount.toLocaleString('tr-TR')}`;
 
-    const btnAction = document.getElementById('btnCalculateNakliyat') || document.getElementById('btnLockNakliyatPrice');
+    const renderReceipt = (animate = false) => {
+        const total = calcState.roomPrice + calcState.elevFee + calcState.distFee;
+        if (summaryRoomLabel) summaryRoomLabel.textContent = calcState.roomLabel;
+        if (summaryRoomPrice) summaryRoomPrice.textContent = formatTRY(calcState.roomPrice);
+        if (summaryElevLabel) summaryElevLabel.textContent = calcState.elevLabel.replace(/\s*\(.*?\)/, '');
+        if (summaryElevPrice) summaryElevPrice.textContent = calcState.elevFee > 0 ? `+${formatTRY(calcState.elevFee)}` : '₺0';
+        if (summaryDistLabel) summaryDistLabel.textContent = calcState.distLabel.replace(/\s*\(.*?\)/, '');
+        if (summaryDistPrice) summaryDistPrice.textContent = calcState.distFee > 0 ? `+${formatTRY(calcState.distFee)}` : 'Dahil';
+
+        if (totalEl) {
+            totalEl.textContent = formatTRY(total);
+            if (animate) {
+                totalEl.classList.remove('bump');
+                void totalEl.offsetWidth;
+                totalEl.classList.add('bump');
+                setTimeout(() => totalEl.classList.remove('bump'), 200);
+            }
+        }
+    };
+
+    document.querySelectorAll('[data-calc-group]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const group = chip.getAttribute('data-calc-group');
+            document.querySelectorAll(`[data-calc-group="${group}"]`).forEach((sibling) => {
+                sibling.classList.remove('active');
+                sibling.setAttribute('aria-pressed', 'false');
+            });
+            chip.classList.add('active');
+            chip.setAttribute('aria-pressed', 'true');
+
+            if (group === 'room') {
+                calcState.roomPrice = parseInt(chip.getAttribute('data-value'), 10) || 17000;
+                calcState.roomLabel = chip.getAttribute('data-label') || '1+1 Daire';
+            } else if (group === 'elevator') {
+                calcState.elevFee = parseInt(chip.getAttribute('data-fee'), 10) || 0;
+                calcState.elevLabel = chip.getAttribute('data-label') || 'Asansörsüz';
+            } else if (group === 'district') {
+                calcState.distFee = parseInt(chip.getAttribute('data-fee'), 10) || 0;
+                calcState.distLabel = chip.getAttribute('data-label') || 'Muratpaşa';
+            }
+
+            renderReceipt(true);
+        });
+    });
+
+    renderReceipt(false);
+
+    const btnAction = document.getElementById('btnCalculateNakliyat');
     if (btnAction) {
         btnAction.addEventListener('click', () => {
-            const roomText = calcRoom ? calcRoom.options[calcRoom.selectedIndex].text : '1+1 Daire Taşıma';
-            const elevText = calcElevator ? calcElevator.options[calcElevator.selectedIndex].text : 'Asansörsüz';
-            const distText = calcDistrict ? calcDistrict.options[calcDistrict.selectedIndex].text : 'Muratpaşa';
-            const finalPrice = totalNakliyatPrice ? totalNakliyatPrice.textContent : '17.000 TL';
+            const total = calcState.roomPrice + calcState.elevFee + calcState.distFee;
+            const finalPrice = formatTRY(total);
             const nameVal = calcName && calcName.value.trim() ? calcName.value.trim() : 'Belirtilmedi';
             const phoneVal = calcPhone && calcPhone.value.trim() ? calcPhone.value.trim() : 'Belirtilmedi';
 
-            const leadValue = parseInt(finalPrice.replace(/\D/g, ''), 10) || 17000;
             gtag('event', 'generate_lead', {
                 conversion_type: 'whatsapp_nakliyat_calc',
-                package_type: roomText,
-                elevator_type: elevText,
-                value: leadValue,
+                package_type: calcState.roomLabel,
+                elevator_type: calcState.elevLabel,
+                value: total,
                 currency: 'TRY'
             });
             if (typeof fbq === 'function') {
-                fbq('track', 'Lead', { content_name: 'Nakliyat Teklifi', value: leadValue, currency: 'TRY' });
+                fbq('track', 'Lead', { content_name: 'Nakliyat Teklifi', value: total, currency: 'TRY' });
             }
 
-            const message = `Merhaba, AntalyadaNakliyat.com.tr üzerinden ulaştım. Evden eve nakliyat için sabit fiyatlı teklifinizi almak istiyorum:\n\n• Müşteri: ${nameVal}\n• Telefon: ${phoneVal}\n• Ev / Oda Tipi: ${roomText}\n• Asansör Durumu: ${elevText}\n• Güzergah: ${distText}\n• Hesaplanan Tutar: ${finalPrice}`;
-            window.open(`https://wa.me/905070871789?text=${encodeURIComponent(message)}`, '_blank');
+            const message = `Merhaba, AntalyadaNakliyat.com.tr üzerinden ulaştım. Evden eve nakliyat için sabit fiyatlı teklifinizi almak istiyorum:\n\n• Müşteri: ${nameVal}\n• Telefon: ${phoneVal}\n• Ev / Oda Tipi: ${calcState.roomLabel}\n• Asansör Durumu: ${calcState.elevLabel}\n• Güzergah: ${calcState.distLabel}\n• Tahmini Tutar: ${finalPrice}`;
+            window.open(`https://wa.me/905070871789?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
         });
     }
 
