@@ -1,28 +1,10 @@
-/* ==========================================================================
-   ANTALYA'DA NAKLİYAT — INTERACTIVE LOGIC, SMART CALCULATOR & TRACKING (2026)
-   ========================================================================== */
-
 window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Sticky Header Elevation
-    const header = document.getElementById('siteHeader');
-    if (header) {
-        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 14);
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-    }
-
-    // 2. Mobile Menu Drawer
     const navToggle = document.getElementById('navToggle');
     const mobileDrawer = document.getElementById('mobileDrawer');
     if (navToggle && mobileDrawer) {
-        const closeDrawer = () => {
-            mobileDrawer.classList.remove('open');
-            navToggle.setAttribute('aria-expanded', 'false');
-            navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-        };
         navToggle.addEventListener('click', () => {
             const isOpen = mobileDrawer.classList.toggle('open');
             navToggle.setAttribute('aria-expanded', String(isOpen));
@@ -30,10 +12,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? '<i class="fa-solid fa-xmark"></i>'
                 : '<i class="fa-solid fa-bars"></i>';
         });
-        mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+        mobileDrawer.querySelectorAll('a').forEach((a) => {
+            a.addEventListener('click', () => {
+                mobileDrawer.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            });
+        });
     }
 
-    // 3. FAQ Accordion
     document.querySelectorAll('.faq-item .faq-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const item = btn.closest('.faq-item');
@@ -49,25 +36,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. Legal Modal
     const legalTexts = {
         gizlilik: {
             title: 'Gizlilik Politikası',
-            body: 'Antalya\'da Nakliyat (NOVA GLOBAL BİLİŞİM TURİZM ORGANİZASYON DANIŞMANLIK VE LİMİTED ŞİRKETİ), fiyat teklifi ve taşınma planlaması için paylaştığınız bilgileri yalnızca hizmet sunumu amacıyla kullanır ve üçüncü şahıslarla paylaşmaz.'
+            body: 'Antalya\'da Nakliyat (NOVA GLOBAL BİLİŞİM TURİZM ORGANİZASYON DANIŞMANLIK VE LİMİTED ŞİRKETİ), taşıma talebinizde paylaştığınız bilgileri yalnızca fiyat teklifi ve nakliyat planlaması amacıyla kullanır.'
         },
         kvkk: {
             title: 'KVKK Aydınlatma Metni',
-            body: '6698 sayılı KVKK kapsamında ilettiğiniz iletişim ve adres bilgileri yalnızca evden eve nakliyat teklifi, yazılı sözleşme ve emtia sigortası poliçesi süreçlerinde işlenir. Talepleriniz için 0507 087 17 89 üzerinden ulaşabilirsiniz.'
-        },
-        sozlesme: {
-            title: 'Sabit Fiyat & Taşıma Sözleşmesi',
-            body: 'Taşıma öncesi oda sayısı, kat, dış cephe asansörü ve güzergah detayları yazılı olarak onaylanır. Belirtilen kapsam dışında taşınma günü sürpriz ek ücret talep edilmez; tüm eşyalar emtia taşıma sigortası kapsamındadır.'
+            body: '6698 sayılı Kanun kapsamında telefon veya WhatsApp üzerinden ilettiğiniz iletişim ve taşınma bilgileri yalnızca hizmet sözleşmesi ve operasyon yürütümü için işlenir. Bilgi ve silme talepleri için 0507 087 17 89 üzerinden ulaşabilirsiniz.'
         },
         cerez: {
             title: 'Çerez Politikası',
-            body: 'Sitemiz kullanıcı deneyimini iyileştirmek ve anonim trafik istatistiklerini ölçmek için temel analiz çerezleri (Google Analytics 4) kullanır.'
+            body: 'Bu site ziyaretçi istatistiklerini anonim olarak ölçmek amacıyla Google Analytics 4 kullanır. Tarayıcı ayarlarınızdan çerezleri kapatabilirsiniz.'
         }
     };
+
     const legalModal = document.getElementById('legalModal');
     const legalTitle = document.getElementById('legalModalTitle');
     const legalBody = document.getElementById('legalModalBody');
@@ -81,138 +64,81 @@ document.addEventListener('DOMContentLoaded', () => {
                 legalModal.classList.add('open');
             });
         });
-        const closeModal = () => legalModal.classList.remove('open');
-        legalClose?.addEventListener('click', closeModal);
+        legalClose?.addEventListener('click', () => legalModal.classList.remove('open'));
         legalModal.addEventListener('click', (e) => {
-            if (e.target === legalModal) closeModal();
+            if (e.target === legalModal) legalModal.classList.remove('open');
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && legalModal.classList.contains('open')) closeModal();
+            if (e.key === 'Escape' && legalModal.classList.contains('open')) {
+                legalModal.classList.remove('open');
+            }
         });
     }
 
-    // 5. Scroll Reveal
-    const reveals = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && reveals.length) {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    io.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
-        reveals.forEach((el) => io.observe(el));
-    } else {
-        reveals.forEach((el) => el.classList.add('is-visible'));
+    const roomGroup = document.getElementById('roomGroup');
+    const liftGroup = document.getElementById('liftGroup');
+    const routeSelect = document.getElementById('routeSelect');
+    const priceOut = document.getElementById('nakliyatPrice');
+    const btnWa = document.getElementById('btnNakliyatWa');
+
+    let roomPrice = 21000;
+    let roomLabel = '2+1 Daire';
+    let liftAdd = 2500;
+    let liftLabel = 'Tek adres asansör';
+
+    function updatePrice() {
+        if (!priceOut) return;
+        const routeAdd = routeSelect ? parseInt(routeSelect.value, 10) || 0 : 0;
+        const total = roomPrice + liftAdd + routeAdd;
+        priceOut.textContent = total.toLocaleString('tr-TR') + ' TL';
     }
 
-    // 6. Smart Bento Calculator Logic (Tactile Chips + Live Carbon Receipt)
-    const calcState = {
-        roomPrice: 17000,
-        roomLabel: '1+1 Daire',
-        elevFee: 0,
-        elevLabel: 'Asansörsüz (Zemin / Giriş)',
-        distFee: 0,
-        distLabel: 'Muratpaşa (Şehir İçi)'
-    };
-
-    const totalEl = document.getElementById('totalNakliyatPrice');
-    const summaryRoomLabel = document.getElementById('summaryRoomLabel');
-    const summaryRoomPrice = document.getElementById('summaryRoomPrice');
-    const summaryElevLabel = document.getElementById('summaryElevLabel');
-    const summaryElevPrice = document.getElementById('summaryElevPrice');
-    const summaryDistLabel = document.getElementById('summaryDistLabel');
-    const summaryDistPrice = document.getElementById('summaryDistPrice');
-    const calcName = document.getElementById('calcName');
-    const calcPhone = document.getElementById('calcPhone');
-
-    const formatTRY = (amount) => `₺${amount.toLocaleString('tr-TR')}`;
-
-    const renderReceipt = (animate = false) => {
-        const total = calcState.roomPrice + calcState.elevFee + calcState.distFee;
-        if (summaryRoomLabel) summaryRoomLabel.textContent = calcState.roomLabel;
-        if (summaryRoomPrice) summaryRoomPrice.textContent = formatTRY(calcState.roomPrice);
-        if (summaryElevLabel) summaryElevLabel.textContent = calcState.elevLabel.replace(/\s*\(.*?\)/, '');
-        if (summaryElevPrice) summaryElevPrice.textContent = calcState.elevFee > 0 ? `+${formatTRY(calcState.elevFee)}` : '₺0';
-        if (summaryDistLabel) summaryDistLabel.textContent = calcState.distLabel.replace(/\s*\(.*?\)/, '');
-        if (summaryDistPrice) summaryDistPrice.textContent = calcState.distFee > 0 ? `+${formatTRY(calcState.distFee)}` : 'Dahil';
-
-        if (totalEl) {
-            totalEl.textContent = formatTRY(total);
-            if (animate) {
-                totalEl.classList.remove('bump');
-                void totalEl.offsetWidth;
-                totalEl.classList.add('bump');
-                setTimeout(() => totalEl.classList.remove('bump'), 200);
-            }
-        }
-    };
-
-    document.querySelectorAll('[data-calc-group]').forEach((chip) => {
-        chip.addEventListener('click', () => {
-            const group = chip.getAttribute('data-calc-group');
-            document.querySelectorAll(`[data-calc-group="${group}"]`).forEach((sibling) => {
-                sibling.classList.remove('active');
-                sibling.setAttribute('aria-pressed', 'false');
-            });
-            chip.classList.add('active');
-            chip.setAttribute('aria-pressed', 'true');
-
-            if (group === 'room') {
-                calcState.roomPrice = parseInt(chip.getAttribute('data-value'), 10) || 17000;
-                calcState.roomLabel = chip.getAttribute('data-label') || '1+1 Daire';
-            } else if (group === 'elevator') {
-                calcState.elevFee = parseInt(chip.getAttribute('data-fee'), 10) || 0;
-                calcState.elevLabel = chip.getAttribute('data-label') || 'Asansörsüz';
-            } else if (group === 'district') {
-                calcState.distFee = parseInt(chip.getAttribute('data-fee'), 10) || 0;
-                calcState.distLabel = chip.getAttribute('data-label') || 'Muratpaşa';
-            }
-
-            renderReceipt(true);
+    roomGroup?.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            roomGroup.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            roomPrice = parseInt(btn.getAttribute('data-price'), 10) || 21000;
+            roomLabel = btn.getAttribute('data-label') || '2+1 Daire';
+            updatePrice();
         });
     });
 
-    renderReceipt(false);
-
-    const btnAction = document.getElementById('btnCalculateNakliyat');
-    if (btnAction) {
-        btnAction.addEventListener('click', () => {
-            const total = calcState.roomPrice + calcState.elevFee + calcState.distFee;
-            const finalPrice = formatTRY(total);
-            const nameVal = calcName && calcName.value.trim() ? calcName.value.trim() : 'Belirtilmedi';
-            const phoneVal = calcPhone && calcPhone.value.trim() ? calcPhone.value.trim() : 'Belirtilmedi';
-
-            gtag('event', 'generate_lead', {
-                conversion_type: 'whatsapp_nakliyat_calc',
-                package_type: calcState.roomLabel,
-                elevator_type: calcState.elevLabel,
-                value: total,
-                currency: 'TRY'
-            });
-            if (typeof fbq === 'function') {
-                fbq('track', 'Lead', { content_name: 'Nakliyat Teklifi', value: total, currency: 'TRY' });
-            }
-
-            const message = `Merhaba, AntalyadaNakliyat.com.tr üzerinden ulaştım. Evden eve nakliyat için sabit fiyatlı teklifinizi almak istiyorum:\n\n• Müşteri: ${nameVal}\n• Telefon: ${phoneVal}\n• Ev / Oda Tipi: ${calcState.roomLabel}\n• Asansör Durumu: ${calcState.elevLabel}\n• Güzergah: ${calcState.distLabel}\n• Tahmini Tutar: ${finalPrice}`;
-            window.open(`https://wa.me/905070871789?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    liftGroup?.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            liftGroup.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            liftAdd = parseInt(btn.getAttribute('data-add'), 10) || 0;
+            liftLabel = btn.getAttribute('data-label') || 'Tek adres asansör';
+            updatePrice();
         });
-    }
+    });
 
-    // 7. Phone and WhatsApp link click tracking
+    routeSelect?.addEventListener('change', updatePrice);
+
+    btnWa?.addEventListener('click', () => {
+        const routeText = routeSelect ? routeSelect.options[routeSelect.selectedIndex].text : 'Antalya merkez içi';
+        const priceText = priceOut ? priceOut.textContent : '23.500 TL';
+        const val = parseInt(priceText.replace(/\D/g, ''), 10) || 23500;
+        gtag('event', 'generate_lead', {
+            conversion_type: 'whatsapp_calculator',
+            lead_category: 'Nakliyat Teklif',
+            value: val,
+            currency: 'TRY'
+        });
+        const msg = `Merhaba, Antalya evden eve nakliyat için kesin fiyat almak istiyorum.%0AEv tipi: ${encodeURIComponent(roomLabel)}%0AAsansör: ${encodeURIComponent(liftLabel)}%0AGüzergah: ${encodeURIComponent(routeText)}%0ATahmini tutar: ${encodeURIComponent(priceText)}`;
+        window.open(`https://wa.me/905070871789?text=${msg}`, '_blank');
+    });
+
     document.addEventListener('click', (event) => {
         const link = event.target.closest && event.target.closest('a[href^="tel:"], a[href*="wa.me/"]');
         if (!link) return;
-
         const isPhone = link.getAttribute('href').startsWith('tel:');
         gtag('event', isPhone ? 'contact_phone_click' : 'contact_whatsapp_click', {
             lead_category: isPhone ? 'Nakliyat Telefon' : 'Nakliyat WhatsApp',
             page_path: window.location.pathname,
             transport_type: 'beacon'
         });
-        if (typeof fbq === 'function') {
-            fbq('track', 'Contact', { content_name: isPhone ? 'Phone Call' : 'WhatsApp' });
-        }
     });
+
+    updatePrice();
 });
