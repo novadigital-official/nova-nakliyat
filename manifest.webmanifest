@@ -1,0 +1,10 @@
+{
+  "name": "Antalya'da Nakliyat — Asansörlü Evden Eve Taşıma",
+  "short_name": "Nova Nakliyat",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1E2A38",
+  "theme_color": "#FF7A3D",
+  "lang": "tr",
+  "icons": [{ "src": "/images/logo.png", "sizes": "192x192", "type": "image/png" }]
+}
